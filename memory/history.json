@@ -1,62 +1,62 @@
 [
   {
-    "timestamp": "2026-07-09T18:43:45.205077",
-    "medications": "Aspirin + Warfarin",
-    "risk_level": "\ud83d\udd34 Major",
-    "interactions": 1
-  },
-  {
-    "timestamp": "2026-07-09T18:43:06.736228",
-    "medications": "Cetirizine + Patisiran",
-    "risk_level": "\ud83d\udfe1 Moderate",
-    "interactions": 1
-  },
-  {
-    "timestamp": "2026-07-09T18:42:26.635618",
-    "medications": "Metformin + Lumasiran",
+    "timestamp": "2026-12-13T00:37:39.033446",
+    "medications": "Cetirizine + Lumasiran",
     "risk_level": "\ud83d\udfe2 Safe",
     "interactions": 0
   },
   {
-    "timestamp": "2026-07-09T17:43:20.999652",
-    "medications": "Paracetamol + Cetirizine",
+    "timestamp": "2026-12-13T00:36:47.441315",
+    "medications": "Allopurinol + Azathioprine",
     "risk_level": "\ud83d\udfe1 Moderate",
     "interactions": 1
   },
   {
-    "timestamp": "2026-07-09T17:42:59.750031",
+    "timestamp": "2026-12-13T00:36:09.888689",
     "medications": "Metformin + Ibuprofen",
     "risk_level": "\ud83d\udd34 Major",
     "interactions": 1
   },
   {
-    "timestamp": "2026-07-09T17:41:08.982569",
-    "medications": "Aspirin + Warfarin",
-    "risk_level": "\ud83d\udd34 Major",
-    "interactions": 1
-  },
-  {
-    "timestamp": "2026-07-09T17:34:24.234896",
-    "medications": "Aspirin + Ibuprofen",
-    "risk_level": "\ud83d\udd34 Major",
-    "interactions": 1
-  },
-  {
-    "timestamp": "2026-07-09T17:31:27.659717",
-    "medications": "Metformin + Lumasiran",
-    "risk_level": "\ud83d\udfe2 Safe",
-    "interactions": 0
-  },
-  {
-    "timestamp": "2026-07-09T17:30:58.299857",
+    "timestamp": "2026-12-13T00:36:01.789652",
     "medications": "Metformin + Ibuprofen",
     "risk_level": "\ud83d\udd34 Major",
     "interactions": 1
   },
   {
-    "timestamp": "2026-07-09T17:29:37.277217",
-    "medications": "Cetirizine + Patisiran",
+    "timestamp": "2026-12-13T00:21:04.464268",
+    "medications": "Amiodarone + Digoxin + Furosemide + Potassium",
+    "risk_level": "\ud83d\udd34 Major",
+    "interactions": 6
+  },
+  {
+    "timestamp": "2026-12-13T00:19:38.415533",
+    "medications": "Allopurinol + Azathioprine",
     "risk_level": "\ud83d\udfe1 Moderate",
+    "interactions": 1
+  },
+  {
+    "timestamp": "2026-12-13T00:19:07.113250",
+    "medications": "Fluconazole + Amiodarone",
+    "risk_level": "\ud83d\udfe1 Moderate",
+    "interactions": 1
+  },
+  {
+    "timestamp": "2026-12-13T00:18:20.405902",
+    "medications": "Fluconazole",
+    "risk_level": "\ud83d\udfe2 Safe",
+    "interactions": 0
+  },
+  {
+    "timestamp": "2026-12-13T00:17:40.334615",
+    "medications": "Spironolactone + Lisinopril",
+    "risk_level": "\ud83d\udd34 Major",
+    "interactions": 1
+  },
+  {
+    "timestamp": "2026-12-13T00:16:31.678344",
+    "medications": "Fluoxetine + Tramadol",
+    "risk_level": "\ud83d\udd34 Major",
     "interactions": 1
   }
 ]

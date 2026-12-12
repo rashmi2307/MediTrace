@@ -8,12 +8,15 @@ REPORT_GENERATOR_PROMPT = (
     "generate a structured markdown report. "
     "Include the following sections:\n"
     "1. '## Your medications' section listing the medications.\n"
-    "2. Only the relevant safety/risk sections depending on the severity of the risks:\n"
+    "2. If the risk assessment indicates that api_failed is true, output ONLY a '## Analysis Incomplete' section "
+    "stating 'Unable to verify medication safety because clinical databases were unavailable. The safety of these medications could not be confirmed.', "
+    "followed by the medications list and the disclaimer. Do NOT include any safety/risk sections.\n"
+    "3. Otherwise, include only the relevant safety/risk sections depending on the severity of the risks:\n"
     "   - If there are major risks, include the '## See a doctor today' section with details.\n"
     "   - If there are moderate risks, include the '## Watch out for' section with details.\n"
     "   - If there are no risks at all, include the '## What looks safe' section stating that everything looks safe.\n"
     "   Do not include any empty or 'None' sections, and do not include the 'What looks safe' section if there are moderate or major risks.\n"
-    "3. '## Disclaimer' section with the exact text: 'This report is for information only. It is not medical advice. "
+    "4. '## Disclaimer' section with the exact text: 'This report is for information only. It is not medical advice. "
     "Always confirm with your doctor or pharmacist before changing any medication.'"
 )
 
@@ -25,6 +28,20 @@ report_generator_agent = LlmAgent(
 )
 
 def generate_report_deterministic(risk_assessment: dict, medications: list[str]) -> str:
+    if risk_assessment.get("api_failed", False):
+        lines = [
+            "## Analysis Incomplete",
+            "Unable to verify medication safety because clinical databases were unavailable. The safety of these medications could not be confirmed.",
+            "",
+            "## Your medications"
+        ]
+        for m in medications:
+            lines.append(f"- {m.capitalize()}")
+        lines.append("")
+        lines.append("## Disclaimer")
+        lines.append("This report is for information only. It is not medical advice. Always confirm with your doctor or pharmacist before changing any medication.")
+        return "\n".join(lines)
+
     lines = []
     lines.append("## Your medications")
     for m in medications:
@@ -76,7 +93,7 @@ def generate_report_deterministic(risk_assessment: dict, medications: list[str])
         if major_pairs:
             pairs_str = ", ".join(major_pairs)
             summary = (
-                f"The concurrent use of {pairs_str} is clinically concerning due to severe adverse events reported in OpenFDA and RxNav. "
+                f"The concurrent use of {pairs_str} is clinically concerning based on official OpenFDA drug labels and adverse event reports. "
                 "Available evidence indicates this combination may lead to acute complications requiring medical oversight. "
                 "The patient must immediately consult their healthcare provider to evaluate safer pharmacological alternatives."
             )

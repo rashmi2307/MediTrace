@@ -114,6 +114,12 @@ async def run_meditrace(user_input: str, user_id: str, session_id: str) -> str:
             else:
                 log_severity = "safe"
                 
+            if log_api_failures > 0:
+                risk_assessment["api_failed"] = True
+
+            if risk_assessment.get("api_failed"):
+                log_severity = "incomplete"
+                
             print("risk_assessment:", json.dumps(risk_assessment, indent=2))
             
             final_report_before_evaluator = generate_report_deterministic(risk_assessment, extracted_drugs)

@@ -501,7 +501,9 @@ if analyze_clicked:
                 
                 num_interactions = len(major_cards) + len(mod_cards)
                 
-                if major_cards:
+                if "Analysis Incomplete" in sections:
+                    risk_level = "⚪ Incomplete"
+                elif major_cards:
                     risk_level = "🔴 Major"
                 elif mod_cards:
                     risk_level = "🟡 Moderate"
@@ -600,6 +602,24 @@ if st.session_state.get("last_report"):
                     """),
                     unsafe_allow_html=True
                 )
+
+                # 0. Analysis Incomplete
+                if "Analysis Incomplete" in sections:
+                    incomplete_text = sections["Analysis Incomplete"]
+                    if incomplete_text and incomplete_text.strip() != "None":
+                        st.markdown(
+                            clean_html(f"""
+                            <div class="interaction-card" style="border: 1px solid #9ca3af; border-radius: 12px; padding: 20px; margin-bottom: 20px; background-color: rgba(156, 163, 175, 0.04);">
+                                <div style="display: flex; align-items: center; gap: 8px; color: #6b7280; font-weight: 700; font-size: 1.1em; margin-bottom: 8px;">
+                                    <span>⚠️</span> Analysis Incomplete
+                                </div>
+                                <div style="font-size: 0.95em; line-height: 1.5; color: #4b5563;">
+                                    {incomplete_text}
+                                </div>
+                            </div>
+                            """),
+                            unsafe_allow_html=True
+                        )
 
                 # 1. Medications pill badges
                 if "Your medications" in sections:

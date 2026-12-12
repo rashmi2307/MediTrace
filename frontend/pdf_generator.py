@@ -26,10 +26,10 @@ def add_footer(canvas, doc):
 
 def infer_confidence(source):
     source_lower = source.lower()
+    if "openfda label" in source_lower or "rxnav" in source_lower or "rxnorm" in source_lower:
+        return "High"
     if "openfda" in source_lower:
         return "Medium"
-    if "rxnav" in source_lower or "rxnorm" in source_lower:
-        return "High"
     if not source:
         return "Low"
     return "Medium"
@@ -86,7 +86,7 @@ def generate_clinical_pdf(report_data: str) -> bytes:
         [Paragraph("<b>Generated:</b>", body_style), Paragraph(generated_time, body_style)],
         [Paragraph("<b>Version:</b>", body_style), Paragraph("1.0", body_style)],
         [Paragraph("<b>Analysis Engine:</b>", body_style), Paragraph("MediTrace AI", body_style)],
-        [Paragraph("<b>Evidence Sources:</b>", body_style), Paragraph("RxNav + OpenFDA", body_style)]
+        [Paragraph("<b>Evidence Sources:</b>", body_style), Paragraph("RxNorm + OpenFDA (Drug Labels & FAERS)", body_style)]
     ]
     header_table = Table(header_data, colWidths=[120, 300])
     header_table.setStyle(TableStyle([
@@ -265,7 +265,7 @@ def generate_clinical_pdf(report_data: str) -> bytes:
     notice_elements = []
     
     notice_text = [
-        "This report summarizes publicly available drug safety information from OpenFDA and RxNav.",
+        "This report summarizes publicly available drug safety information from OpenFDA (Drug Labels & FAERS) and RxNorm.",
         "OpenFDA adverse event reports do not prove that a medication combination caused the reported event.",
         "Always consult a qualified healthcare professional before starting, stopping, or combining medications."
     ]

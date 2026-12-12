@@ -15,12 +15,14 @@ class RiskAssessmentEntry(BaseModel):
 class RiskAssessmentList(BaseModel):
     requires_immediate_doctor_visit: bool
     risks: list[RiskAssessmentEntry] = Field(description="Only moderate and major risks. Filter out minor severity.")
+    api_failed: bool = False
 
 RISK_ASSESSOR_PROMPT = (
     "You are a medical risk assessor. Given a structured list of drug interactions, "
     "assess the clinical risk. Assign a severity (minor, moderate, major) and a score (1-4). "
     "Filter out minor severity. Keep only moderate and major. "
     "If any score is >= 3, set requires_immediate_doctor_visit to true. "
+    "If any of the input interactions have api_failed=true, you MUST set the overall api_failed flag in your output to true. "
     "Consider comorbidity indicators if provided."
 )
 
@@ -40,6 +42,7 @@ SERIOUS_REACTION_KEYWORDS = {
 
 def assess_risks(interactions: list[dict]) -> dict:
     requires_doctor = False
+    any_api_failed = any(inter.get("api_failed", False) for inter in interactions)
     risks = []
     
     for inter in interactions:
@@ -52,34 +55,35 @@ def assess_risks(interactions: list[dict]) -> dict:
         drug_a = inter["drug_a"].lower()
         drug_b = inter["drug_b"].lower()
 
-        rx_source = False
+        label_source = False
         fda_source = False
 
-        # Process RxNav
-        if inter.get("rxnav", {}).get("has_interaction"):
-            rx_source = True
-            rx_sev = inter["rxnav"].get("severity", "minor").lower()
-            
-            # 1. Use RxNav/DrugBank severity if available
-            if rx_sev == "contraindicated":
+        # Process OpenFDA Drug Label (official FDA prescribing information)
+        fda_label = inter.get("fda_label", {})
+        if fda_label.get("has_interaction"):
+            label_source = True
+            label_sev = fda_label.get("severity", "moderate").lower()
+            label_desc = fda_label.get("description", "").strip()
+
+            if label_sev == "contraindicated":
                 severity = "major"
                 score = max(score, 4)
                 requires_doctor = True
                 action = "Please consult your doctor immediately."
-                desc.append("RxNav reported contraindicated severity.")
-            elif rx_sev == "major" or rx_sev == "high":
+                desc.append(label_desc or "FDA drug label lists a contraindication.")
+            elif label_sev in ("major", "high"):
                 severity = "major"
                 score = max(score, 3)
                 requires_doctor = True
                 action = "Please consult your doctor immediately."
-                desc.append("RxNav reported major severity.")
-            elif rx_sev == "moderate":
-                severity = "moderate"
+                desc.append(label_desc or "FDA drug label indicates a major interaction.")
+            elif label_sev == "moderate":
+                severity = "moderate" if score < 3 else severity
                 score = max(score, 2)
                 action = "Discuss this combination with your pharmacist or doctor."
-                desc.append("RxNav reported moderate severity.")
+                desc.append(label_desc or "FDA drug label mentions a potential interaction.")
             else:
-                desc.append("RxNav reported minor/low severity.")
+                desc.append(label_desc or "FDA drug label notes a minor interaction.")
 
         # Process OpenFDA
         reactions = inter.get("openfda", {}).get("reactions", [])
@@ -121,8 +125,8 @@ def assess_risks(interactions: list[dict]) -> dict:
 
         if score >= 2:
             sources = []
-            if rx_source: sources.append("RxNav")
-            if fda_source: sources.append("OpenFDA")
+            if label_source: sources.append("OpenFDA Label")
+            if fda_source: sources.append("OpenFDA FAERS")
             
             risks.append({
                 "drug_a": inter["drug_a"],
@@ -131,7 +135,7 @@ def assess_risks(interactions: list[dict]) -> dict:
                 "score": score,
                 "description": " ".join(desc),
                 "action": action,
-                "source": " & ".join(sources) if sources else "OpenFDA/RxNav",
+                "source": " & ".join(sources) if sources else "OpenFDA",
                 "top_reactions": top_reactions
             })
 
@@ -140,5 +144,6 @@ def assess_risks(interactions: list[dict]) -> dict:
 
     return {
         "requires_immediate_doctor_visit": requires_doctor,
-        "risks": risks
-    }
+        "risks": risks,
+        "api_failed": any_api_failed
+    }

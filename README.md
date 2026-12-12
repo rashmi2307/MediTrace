@@ -23,8 +23,8 @@ MediTrace is a medication safety assistant that identifies potential drug intera
 ## ✨ Key Features
 - **Multi-Agent Pipeline** – Coordinates specialized agents for data extraction, interaction verification, risk assessment, and report generation.
 - **Medication Extraction** – Extracts medication names from natural language using an AI agent with deterministic fallback.
-- **RxNav Integration** – Queries the RxNav API to fetch RxNorm IDs and verify known drug interactions.
-- **OpenFDA Analysis** – Queries the FDA Adverse Event Reporting System to identify reported side effects.
+- **RxNav Integration** – Queries the RxNav RxNorm API to validate medication names and resolve RxCUI concept IDs.
+- **OpenFDA Analysis** – Queries FDA Drug Labels (`drug/label.json`) for official prescribing interactions and the FDA Adverse Event Reporting System (`drug/event.json`) for reported side effects.
 - **Risk Classification** – Categorizes drug combinations into Safe, Moderate Risk, or Major Risk tiers.
 - **Professional Reports** – Generates structured medication safety reports in Markdown and PDF formats.
 - **Medication Timeline** – Tracks patient history and past medication analyses in a sidebar dashboard.
@@ -65,8 +65,8 @@ MediTrace is a medication safety assistant that identifies potential drug intera
 ## 🔄 Sample Workflow
 1. **User enters medications**: The user types a list of medications into the Streamlit app.
 2. **Drug extractor parses input**: The extractor identifies valid active ingredients.
-3. **Interaction checker queries RxNav**: The checker maps drugs to RxCUI concept IDs and retrieves contraindications.
-4. **OpenFDA retrieves adverse events**: The checker queries OpenFDA for reported adverse events.
+3. **Drug validation queries RxNav**: The pipeline maps drugs to RxCUI concept IDs to filter invalid inputs.
+4. **OpenFDA retrieves interactions & adverse events**: The checker queries OpenFDA Drug Labels for official prescribing warnings and OpenFDA FAERS for reported adverse events.
 5. **Risk assessor scores interactions**: The assessor parses the data to determine safety classifications.
 6. **Report generator creates report**: The generator formats the safety assessment into a structured document.
 7. **UI displays report**: The interface renders the report using severity cards.
@@ -99,7 +99,7 @@ MediTrace/
 - **Frontend**: Streamlit
 - **Data Validation**: Pydantic
 - **Networking**: Requests
-- **Clinical APIs**: OpenFDA (Adverse Events), RxNav (Concept IDs & Interactions)
+- **Clinical APIs**: OpenFDA (Drug Labels & Adverse Events), RxNav (RxNorm Concept IDs)
 
 ---
 
@@ -110,7 +110,9 @@ Clone the repository and set up a virtual environment:
 ```bash
 # Set up virtual environment
 python -m venv .venv
-
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+.venv\Scripts\Activate.ps1
+streamlit run frontend/app.py  
 # Activate the virtual environment
 # Windows:
 .venv\Scripts\activate
@@ -132,6 +134,9 @@ ENABLE_PDF_EXPORT=True
 ENABLE_MARKDOWN_EXPORT=True
 APP_TITLE="MediTrace — Medication Safety Checker"
 LOG_LEVEL=INFO
+# Optional: raises OpenFDA quota from 1,000/day to 120,000/day
+# Get a free key at https://open.fda.gov/apis/authentication/
+OPENFDA_API_KEY=
 ```
 
 ### 3. Running the App

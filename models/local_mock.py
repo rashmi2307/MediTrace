@@ -58,7 +58,10 @@ class LocalMockModel(BaseLlm):
                 "overall_pass": True
             })
         elif "report" in prompt.lower() or "markdown" in prompt.lower() or "orchestrator" in prompt.lower():
-            response_text = f"## Your medications\n- {drug_1}\n- {drug_2}\n\n## What looks safe\nEverything looks safe.\n\n## Disclaimer\nThis report is for information only. It is not medical advice. Always confirm with your doctor or pharmacist before changing any medication."
+            if "api_failed" in prompt.lower() or "failed" in prompt.lower():
+                response_text = f"## Analysis Incomplete\nUnable to verify medication safety because clinical databases were unavailable. The safety of these medications could not be confirmed.\n\n## Your medications\n- {drug_1}\n- {drug_2}\n\n## Disclaimer\nThis report is for information only. It is not medical advice. Always confirm with your doctor or pharmacist before changing any medication."
+            else:
+                response_text = f"## Your medications\n- {drug_1}\n- {drug_2}\n\n## What looks safe\nEverything looks safe.\n\n## Disclaimer\nThis report is for information only. It is not medical advice. Always confirm with your doctor or pharmacist before changing any medication."
         elif "extract" in prompt.lower() or ("json" in prompt.lower() and "dosage" in prompt.lower()):
             response_text = json.dumps({
                 "drugs": [

@@ -20,3 +20,6 @@ ENABLE_MARKDOWN_EXPORT = _parse_bool(os.getenv("ENABLE_MARKDOWN_EXPORT"), True)
 # App Settings
 APP_TITLE = os.getenv("APP_TITLE", "MediTrace \u2014 Medication Safety Checker")
 LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO")
+
+# Clinical API Settings
+OPENFDA_API_KEY = os.getenv("OPENFDA_API_KEY", "").strip()
